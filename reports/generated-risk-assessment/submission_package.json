@@ -1,0 +1,554 @@
+{
+  "project_name": "ANITS Prompt Automation Challenge",
+  "version": "1.0.0",
+  "generated_at_utc": "2026-12-05T16:45:46.072999+00:00",
+  "execution_mode": "mock",
+  "model_name": "gemini-2.5-flash",
+  "tasks_completed": [
+    1,
+    2,
+    3
+  ],
+  "task1_ecommerce": {
+    "task_question": "Can medium-criticality e-commerce tasks (such as catalog updates, customer support triage, return and refund routing, pricing suggestions, and fraud pre-screening) be safely automated using AI?",
+    "criticality_level": "medium",
+    "can_automate_with_ai": true,
+    "executive_summary": "Medium-criticality e-commerce tasks can be automated reliably with AI as long as the model stays inside clear boundaries. Routine triage, catalog cleanup, and drafting work well under automation, while refunds, price changes, and account actions still need hard server-side rules and human approval above set thresholds.",
+    "feasibility_assessment": {
+      "verdict": "feasible_with_guardrails",
+      "readiness_score": 8,
+      "summary": "The technology is ready when backed by clean catalog/order data and a separate rule engine. Because medium-risk mistakes are mostly financial or UX issues rather than safety hazards, dollar caps and approval queues keep them contained.",
+      "prerequisites": [
+        "Up-to-date product catalog, order tracking APIs, and written return policies.",
+        "Server-side rule checks for refund caps, price floors, and rate limits.",
+        "Audit logs, role-based permissions, and fast routing to human support agents."
+      ]
+    },
+    "use_cases": [
+      {
+        "name": "Customer Support Triage and Order Updates",
+        "workflow_area": "Customer Support",
+        "description": "Reads incoming support tickets, pulls live shipping status from read-only APIs, drafts replies, and issues small pre-approved shipping credits.",
+        "automation_boundary": "Handles order status questions and credits up to $25; damaged high-value items or repeated complaints go straight to a human agent.",
+        "expected_benefit": "Cuts wait times on routine tickets while keeping replies consistent."
+      },
+      {
+        "name": "Product Catalog Cleanup and Tagging",
+        "workflow_area": "Catalog Management",
+        "description": "Extracts structured fields like size, color, and material from messy vendor spreadsheets and drafts readable product descriptions.",
+        "automation_boundary": "Auto-fills standard attributes; merchandisers still review safety claims, allergen labels, and regulated product specs.",
+        "expected_benefit": "Speeds up new product listings and improves search filters."
+      },
+      {
+        "name": "Return Eligibility Pre-Screening",
+        "workflow_area": "Returns & Refunds",
+        "description": "Checks purchase dates, item categories, and customer photos against return windows to generate return labels for straightforward requests.",
+        "automation_boundary": "Low-cost standard returns clear automatically; expensive electronics or flagged repeat-return accounts wait for a claims reviewer.",
+        "expected_benefit": "Gives customers faster refunds and lowers manual review queues."
+      },
+      {
+        "name": "Bounded Dynamic Pricing Suggestions",
+        "workflow_area": "Pricing",
+        "description": "Tracks sell-through speed, stock levels, and competitor prices to suggest markdowns or promo adjustments.",
+        "automation_boundary": "Suggestions stay within strict margin floors and daily change caps; larger cuts or flagship products require pricing manager sign-off.",
+        "expected_benefit": "Helps clear slow stock without accidentally eroding margins."
+      },
+      {
+        "name": "Pre-Checkout Fraud Signal Scoring",
+        "workflow_area": "Trust & Safety",
+        "description": "Combines order velocity, shipping mismatches, and device signals to score orders before warehouse fulfillment starts.",
+        "automation_boundary": "Can trigger extra 3DS verification or a short manual hold; permanent account bans remain strictly a human analyst decision.",
+        "expected_benefit": "Reduces chargebacks while avoiding false blocks on good buyers."
+      }
+    ],
+    "risks": [
+      {
+        "risk_name": "Unauthorized Discounts or Wrong Refund Promises",
+        "category": "financial",
+        "impact_severity": "high",
+        "impact_description": "An unguarded chat agent might invent coupon codes or promise full refunds outside company policy, creating direct revenue loss.",
+        "mitigation_strategy": "Enforce refund limits and discount rules in backend code so the LLM cannot trigger payouts directly.",
+        "risk_assessment": {
+          "impact": 4,
+          "probability": 3,
+          "risk_score": 12,
+          "classification": "medium",
+          "mitigation_strategy": "Enforce refund limits and discount rules in backend code so the LLM cannot trigger payouts directly.",
+          "human_intervention_required": true
+        }
+      },
+      {
+        "risk_name": "Prompt Injection in Tickets or Product Reviews",
+        "category": "security",
+        "impact_severity": "high",
+        "impact_description": "Users or third-party sellers can hide instructions inside messages or product descriptions to trick the model into leaking internal rules or abusing tools.",
+        "mitigation_strategy": "Separate system instructions from delimited user data, restrict tool permissions, and validate outputs against strict JSON schemas.",
+        "risk_assessment": {
+          "impact": 4,
+          "probability": 3,
+          "risk_score": 12,
+          "classification": "medium",
+          "mitigation_strategy": "Separate system instructions from delimited user data, restrict tool permissions, and validate outputs against strict JSON schemas.",
+          "human_intervention_required": true
+        }
+      },
+      {
+        "risk_name": "Frustrating Bot Loops for Upset Customers",
+        "category": "customer_trust",
+        "impact_severity": "medium",
+        "impact_description": "Repeating scripted answers when an order is lost or late damages customer trust and increases churn.",
+        "mitigation_strategy": "Always show an easy button to reach a human agent and auto-escalate angry or repeat tickets.",
+        "risk_assessment": {
+          "impact": 3,
+          "probability": 3,
+          "risk_score": 9,
+          "classification": "medium",
+          "mitigation_strategy": "Always show an easy button to reach a human agent and auto-escalate angry or repeat tickets.",
+          "human_intervention_required": true
+        }
+      },
+      {
+        "risk_name": "Runaway Pricing Drops",
+        "category": "operational",
+        "impact_severity": "high",
+        "impact_description": "Bad competitor scrapes or buggy stock feeds can push automated pricing models to underprice items drastically.",
+        "mitigation_strategy": "Set hard minimum prices, cap daily percentage drops, and pause automation automatically if order volume spikes abnormally.",
+        "risk_assessment": {
+          "impact": 5,
+          "probability": 2,
+          "risk_score": 10,
+          "classification": "medium",
+          "mitigation_strategy": "Set hard minimum prices, cap daily percentage drops, and pause automation automatically if order volume spikes abnormally.",
+          "human_intervention_required": true
+        }
+      },
+      {
+        "risk_name": "Customer PII Leakage and Consumer-Law Gaps",
+        "category": "compliance",
+        "impact_severity": "medium",
+        "impact_description": "Sending raw addresses or payment details into prompts, or giving wrong local warranty info, creates GDPR/CCPA and regulatory exposure.",
+        "mitigation_strategy": "Mask PII before calling the model, enforce short log retention, and pull legal disclosures from region-specific templates.",
+        "risk_assessment": {
+          "impact": 5,
+          "probability": 2,
+          "risk_score": 10,
+          "classification": "medium",
+          "mitigation_strategy": "Mask PII before calling the model, enforce short log retention, and pull legal disclosures from region-specific templates.",
+          "human_intervention_required": true
+        }
+      }
+    ],
+    "human_approval_mechanisms": [
+      {
+        "mechanism_name": "Dollar and Margin Threshold Gate",
+        "trigger_condition": "Any refund over $50 or any proposed price change exceeding 10% of current SKU price.",
+        "approver_role": "Support Team Lead or Pricing Manager",
+        "fallback_behavior": "Hold the action in an approval queue and tell the customer a specialist is reviewing it."
+      },
+      {
+        "mechanism_name": "Low-Confidence and Escalation Gate",
+        "trigger_condition": "Low model confidence, conflicting order data, or customer requests mentioning disputes or legal action.",
+        "approver_role": "Senior Customer Support Specialist",
+        "fallback_behavior": "Stop automated replies immediately and hand the ticket summary to a live agent."
+      }
+    ],
+    "real_world_example": {
+      "organization_or_platform": "Mid-to-Large Online Retail Support & Returns Desk",
+      "automated_workflow": "AI handles 'Where is my order?' tickets, checks return eligibility on low-cost goods, and normalizes supplier catalog attributes.",
+      "human_oversight_model": "Backend rules cap automated credits, suspicious returns queue for manual inspection, and merchandisers sign off on regulated product descriptions.",
+      "observed_outcome": "Support teams clear routine backlogs much faster while financial leakage stays bounded by deterministic policy checks."
+    },
+    "final_recommendation": "Yes, medium-criticality e-commerce tasks can be automated safely if AI is treated as a bounded helper rather than an unchecked decision-maker. Keep pricing floors, refund limits, and permission checks in deterministic code, validate all inputs and outputs, and require human sign-off on high-value or ambiguous cases."
+  },
+  "task2_medical": {
+    "task_question": "Can high-criticality medical tasks (such as clinical diagnosis, treatment planning, triage prioritization, and medication dosing) safely be automated using AI?",
+    "criticality_level": "high",
+    "can_safely_automate_autonomously": false,
+    "safe_role_summary": "High-criticality medical tasks cannot safely be automated on their own. AI should only work as a clinician-supervised tool for triage flagging, note drafting, and cross-checking, leaving every diagnosis and treatment decision with a licensed doctor.",
+    "executive_summary": "Running AI autonomously in diagnosis, dosing, or emergency triage is unsafe because models can hallucinate facts, carry demographic bias, fail on new hospital data, and hold no clinical accountability. The only safe path is a Doctor-in-the-Loop setup with mandatory physician sign-off, deterministic emergency alerts, strict privacy controls, and formal clinical validation.",
+    "advantages": [
+      {
+        "title": "Faster Triage of Urgent Scans and Labs",
+        "explanation": "Assistive models can move suspected critical findings higher in a busy worklist so clinicians review urgent patients sooner.",
+        "clinical_context": "Flagging a possible brain bleed on a head CT queue for immediate radiologist review."
+      },
+      {
+        "title": "Less Paperwork and Charting Time",
+        "explanation": "Medical scribing and summary tools draft visit notes and discharge letters, giving doctors more time with patients after they review and edit the text.",
+        "clinical_context": "Preparing draft discharge summaries in the EHR for the attending physician to verify."
+      },
+      {
+        "title": "Extra Safety Net for Drug Interactions",
+        "explanation": "Decision-support alerts can cross-check new prescriptions against patient allergies, lab values, and current medications.",
+        "clinical_context": "Warning a prescriber about a kidney-risky drug combination before the order is signed."
+      },
+      {
+        "title": "Second-Reader Support on Complex Data",
+        "explanation": "Imaging and waveform models highlight subtle patterns that might be missed late in a long shift, acting as a second pair of eyes.",
+        "clinical_context": "Marking small lung nodules on screening scans for a radiologist to confirm."
+      },
+      {
+        "title": "Structured Pre-Visit Symptom Collection",
+        "explanation": "Guided intake forms organize patient history before the appointment and route red-flag symptoms to clinical staff right away.",
+        "clinical_context": "Outpatient intake questionnaires that alert triage nurses when severe symptoms appear."
+      }
+    ],
+    "disadvantages": [
+      {
+        "title": "Confident-Sounding Hallucinations",
+        "explanation": "Language models can invent lab numbers, allergies, or treatment steps that sound completely plausible if nobody checks the source chart.",
+        "clinical_context": "An unverified AI summary listing the wrong medication dose or missing a drug allergy."
+      },
+      {
+        "title": "Demographic Bias and Unequal Accuracy",
+        "explanation": "Models trained on skewed hospital datasets often perform worse on underrepresented age groups, sexes, or skin tones.",
+        "clinical_context": "Skin lesion or risk classifiers showing lower sensitivity for minority patient groups."
+      },
+      {
+        "title": "Silent Drops in Accuracy When Environments Change",
+        "explanation": "Switching imaging machines, lab assays, or hospital documentation habits can degrade model calibration without obvious error messages.",
+        "clinical_context": "An early-warning sepsis model losing accuracy after an EHR workflow update."
+      },
+      {
+        "title": "Automation Bias and Alert Fatigue",
+        "explanation": "Busy clinicians may either trust a wrong AI suggestion too quickly or ignore important warnings because of too many false alarms.",
+        "clinical_context": "Overloaded ICU staff clicking past repetitive alerts during peak hours."
+      },
+      {
+        "title": "No Legal or Ethical Accountability",
+        "explanation": "Software cannot hold a medical license, explain risks empathetically to a family, or take responsibility when care goes wrong.",
+        "clinical_context": "Unclear liability if an unreviewed software recommendation delays urgent treatment."
+      }
+    ],
+    "medical_ai_risks": [
+      {
+        "risk_name": "Missed Life-Threatening Condition",
+        "patient_safety_impact": "A false negative on stroke, sepsis, or heart attack symptoms can delay care and lead to permanent harm or death.",
+        "mitigation_control": "Never allow AI to rule out urgent conditions automatically; require clinician assessment and hard vital-sign escalation rules.",
+        "risk_assessment": {
+          "impact": 5,
+          "probability": 4,
+          "risk_score": 20,
+          "classification": "high",
+          "mitigation_strategy": "Never allow AI to rule out urgent conditions automatically; require clinician assessment and hard vital-sign escalation rules.",
+          "human_intervention_required": true
+        }
+      },
+      {
+        "risk_name": "Wrong Medication Dose or Contraindication",
+        "patient_safety_impact": "Errors in pediatric weight dosing or kidney-adjusted prescriptions can cause immediate toxicity.",
+        "mitigation_control": "Use deterministic pharmacy calculators and require pharmacist plus physician verification before any order goes through.",
+        "risk_assessment": {
+          "impact": 5,
+          "probability": 3,
+          "risk_score": 15,
+          "classification": "high",
+          "mitigation_strategy": "Use deterministic pharmacy calculators and require pharmacist plus physician verification before any order goes through.",
+          "human_intervention_required": true
+        }
+      },
+      {
+        "risk_name": "Alert Fatigue in Clinical Workflows",
+        "patient_safety_impact": "Noisy false positives slow staff down and cause genuine emergencies to blend into routine pop-ups.",
+        "mitigation_control": "Tune thresholds in prospective hospital trials and track alert override rates continuously.",
+        "risk_assessment": {
+          "impact": 3,
+          "probability": 3,
+          "risk_score": 9,
+          "classification": "medium",
+          "mitigation_strategy": "Tune thresholds in prospective hospital trials and track alert override rates continuously.",
+          "human_intervention_required": true
+        }
+      },
+      {
+        "risk_name": "Using Unvalidated Chatbots as Medical Tools",
+        "patient_safety_impact": "General-purpose LLMs lack medical device testing and can give unsafe triage or treatment advice.",
+        "mitigation_control": "Restrict clinical tools to regulated SaMD software with strict scope limits and clear warnings.",
+        "risk_assessment": {
+          "impact": 4,
+          "probability": 3,
+          "risk_score": 12,
+          "classification": "medium",
+          "mitigation_strategy": "Restrict clinical tools to regulated SaMD software with strict scope limits and clear warnings.",
+          "human_intervention_required": true
+        }
+      }
+    ],
+    "hallucination_and_bias": {
+      "hallucination_risks": "Generative models predict likely words rather than checking clinical truth, so they can fabricate citations, misread abbreviations, or fill in missing chart facts.",
+      "algorithmic_bias_sources": "Unequal healthcare access, missing demographic tags, and data pulled from only a few hospitals bake historical disparities into trained models.",
+      "clinical_harm_potential": "Biased risk scores can under-prioritize minority, female, or elderly patients for pain relief, specialist referrals, or ICU beds.",
+      "mitigation_controls": [
+        "Ground every model output directly in verified EHR records with clickable source links.",
+        "Force the system to abstain ('insufficient data') when inputs are noisy or incomplete.",
+        "Test accuracy separately across age, sex, and ethnic subgroups before rollout and every quarter after."
+      ]
+    },
+    "data_privacy": {
+      "sensitive_data_challenges": "Patient notes, lab results, and scan headers contain Protected Health Information (PHI) that could be leaked, logged improperly, or retained by external model APIs.",
+      "regulatory_frameworks": [
+        "HIPAA Privacy and Security Rules (United States)",
+        "GDPR Special Category Health Data rules (EU/UK)",
+        "FDA Software as a Medical Device (SaMD) and Good Machine Learning Practice"
+      ],
+      "technical_safeguards": [
+        "Strip or tokenize patient identifiers before sending context to inference endpoints.",
+        "Use TLS in transit, AES-256 encryption at rest, and strict role-based access control.",
+        "Require zero-data-retention agreements (BAAs) and keep immutable access audit logs."
+      ]
+    },
+    "doctor_in_the_loop_architecture": {
+      "architecture_overview": "EHR data passes through a privacy filter and deterministic safety check before reaching an assistive model grounded in clinical guidelines. The output appears inside the clinician's chart as a draft suggestion with source evidence, and nothing is ordered or finalized without a doctor's signature.",
+      "human_verification_gates": [
+        "A licensed physician must review and sign every draft note, triage flag, or care recommendation.",
+        "Pharmacists and deterministic dose-checkers verify all medication and allergy alerts.",
+        "The UI displays exact EHR evidence and uncertainty notes so clinicians can check claims quickly."
+      ],
+      "emergency_escalation_protocol": "Rule-based monitors for critical vitals, chest pain, breathing trouble, or self-harm keywords bypass AI summaries completely and trigger immediate escalation via pager and EHR red alerts to on-call emergency staff.",
+      "clinical_validation_requirements": "Multi-hospital retrospective testing, silent shadow-mode trials alongside real staff, prospective clinical studies, regulatory clearance where required, and ongoing post-deployment drift monitoring."
+    },
+    "final_conclusion": "High-criticality medical tasks cannot safely be automated autonomously. AI is useful only as a carefully validated, privacy-safe assistant inside a Doctor-in-the-Loop workflow where human clinicians keep full authority and responsibility."
+  },
+  "task3_quantum": {
+    "task_question": "Analyze automation using quantum computing versus classical AI across low, medium, and high criticality tasks, including foundational principles, hardware limitations, hybrid architectures, and why ordinary workloads remain classical.",
+    "executive_summary": "Quantum computers do not universally outperform classical computers or classical AI. They offer theoretical speedups only on narrow mathematical problems like factoring, quantum simulation, and structured search. Ordinary work such as text processing, sorting, and everyday ML inference remains much faster and cheaper on CPUs and GPUs, and high-criticality quantum efforts stay strictly in research and decision support.",
+    "universally_outperforms_classical": false,
+    "quantum_fundamentals": {
+      "classical_bits_vs_qubits": "A classical bit is always 0 or 1, manipulated by deterministic logic gates. A qubit holds a complex linear combination alpha|0> + beta|1> until measured, at which point it collapses to a single 0 or 1 outcome.",
+      "superposition": "An n-qubit register can hold amplitudes across 2^n basis states at once before measurement. Because reading the register returns only one sample, algorithms must steer probability amplitudes rather than simply testing all answers in parallel.",
+      "entanglement": "Entanglement links qubits so the full system state cannot be described as separate single qubits. Gates acting on one qubit affect correlations across the whole register, enabling transformations classical probabilities cannot mimic efficiently.",
+      "quantum_interference": "Quantum circuits apply phase rotations so wrong-answer amplitudes cancel each other out while right-answer amplitudes add up constructively before measurement.",
+      "quantum_algorithms": [
+        {
+          "algorithm_name": "Shor's Algorithm",
+          "problem_domain": "Integer factoring and discrete logarithms",
+          "theoretical_speedup": "Exponential speedup over the best known classical factoring methods",
+          "practical_caveat": "Breaking real RSA encryption requires millions of physical qubits with full fault-tolerant error correction, which does not exist yet."
+        },
+        {
+          "algorithm_name": "Grover's Algorithm",
+          "problem_domain": "Unstructured search",
+          "theoretical_speedup": "Quadratic speedup O(sqrt(N)) compared to classical O(N)",
+          "practical_caveat": "Building the quantum oracle and paying error-correction clock overheads usually wipes out practical gains on realistic problem sizes."
+        },
+        {
+          "algorithm_name": "QAOA and VQE (Variational Hybrids)",
+          "problem_domain": "Combinatorial optimization and small-molecule chemistry",
+          "theoretical_speedup": "Heuristic; no proof of general exponential speedup",
+          "practical_caveat": "Current NISQ hardware noise, shot counts, and flat optimization landscapes (barren plateaus) limit scaling."
+        }
+      ],
+      "hardware_limitations": [
+        "Qubits lose coherence quickly (short T1/T2 times), capping circuit depth.",
+        "Two-qubit gates and state measurements still have significant error rates on NISQ chips.",
+        "Fault-tolerant error correction needs hundreds or thousands of physical qubits per logical qubit.",
+        "Cryogenic cooling, control wiring, and loading classical data into quantum states create heavy bottlenecks."
+      ]
+    },
+    "low_criticality_applications": [
+      {
+        "application_name": "Quantum Random Number Generation and Teaching Demos",
+        "suitability": "Useful for generating physical entropy and running small classroom or research circuits where queue wait times do not matter.",
+        "key_constraint": "Cloud QPU queues and cost make classical random generators much simpler for normal software.",
+        "risk_assessment": {
+          "impact": 2,
+          "probability": 2,
+          "risk_score": 4,
+          "classification": "low",
+          "mitigation_strategy": "Use audited entropy sources for production security and compare quality against a tested classical source.",
+          "human_intervention_required": false
+        }
+      },
+      {
+        "application_name": "Small Graph and Scheduling Prototypes",
+        "suitability": "Good for testing QAOA formulations on toy routing or scheduling problems.",
+        "key_constraint": "Classical solvers like MILP and simulated annealing are still faster, cheaper, and deterministic.",
+        "risk_assessment": {
+          "impact": 2,
+          "probability": 2,
+          "risk_score": 4,
+          "classification": "low",
+          "mitigation_strategy": "Keep prototypes offline and compare every result with a deterministic classical solver before publishing claims.",
+          "human_intervention_required": false
+        }
+      }
+    ],
+    "medium_criticality_applications": [
+      {
+        "application_name": "Offline Supply-Chain Optimization Pilots",
+        "suitability": "Hybrid solvers can propose candidate delivery or warehouse schedules offline while classical software checks every constraint.",
+        "key_constraint": "Noisy probabilistic results must pass deterministic business-rule checks before any dispatch happens.",
+        "risk_assessment": {
+          "impact": 3,
+          "probability": 3,
+          "risk_score": 9,
+          "classification": "medium",
+          "mitigation_strategy": "Check each candidate schedule against deterministic rules and require operator approval before dispatch.",
+          "human_intervention_required": true
+        }
+      },
+      {
+        "application_name": "Financial Risk-Sampling Prototypes",
+        "suitability": "Studied as a future way to speed up Monte Carlo pricing alongside established classical risk systems.",
+        "key_constraint": "Data-loading overhead and hardware noise keep it out of live production risk pipelines for now.",
+        "risk_assessment": {
+          "impact": 4,
+          "probability": 3,
+          "risk_score": 12,
+          "classification": "medium",
+          "mitigation_strategy": "Keep established classical risk systems authoritative and benchmark QPU estimates offline before any financial use.",
+          "human_intervention_required": true
+        }
+      }
+    ],
+    "high_criticality_research_applications": [
+      {
+        "application_name": "Molecular Simulation for Drug Discovery",
+        "research_or_decision_support_only": true,
+        "scientific_value": "Promising long-term research tool for estimating reaction energies in complex molecules that are hard for classical approximations.",
+        "why_not_autonomous": "Results are noisy and probabilistic; every candidate molecule still requires classical modeling, lab synthesis, and clinical trials.",
+        "risk_assessment": {
+          "impact": 5,
+          "probability": 4,
+          "risk_score": 20,
+          "classification": "high",
+          "mitigation_strategy": "Keep results in research use and verify them with classical models, lab experiments, and clinician review before drug-development decisions.",
+          "human_intervention_required": true
+        }
+      },
+      {
+        "application_name": "Post-Quantum Cryptography and Grid Resilience Studies",
+        "research_or_decision_support_only": true,
+        "scientific_value": "Helps security engineers plan post-quantum encryption upgrades and test offline power-grid models.",
+        "why_not_autonomous": "NISQ chips lack determinism and safety certification, so live grid switches and critical interlocks must remain classical.",
+        "risk_assessment": {
+          "impact": 5,
+          "probability": 3,
+          "risk_score": 15,
+          "classification": "high",
+          "mitigation_strategy": "Keep grid studies offline and require security engineer and operator approval before changing production controls.",
+          "human_intervention_required": true
+        }
+      }
+    ],
+    "comparison_dimensions": [
+      {
+        "dimension": "Execution Model & Repeatability",
+        "classical_computing": "Deterministic bit logic with exact, repeatable outputs.",
+        "classical_ai_ml": "Statistical matrix math on CPUs/GPUs; reproducible with fixed seeds.",
+        "quantum_computing": "Probabilistic sampling from superposed and entangled quantum states.",
+        "verdict": "Classical systems win whenever exact repeatability is required."
+      },
+      {
+        "dimension": "Best-Fit Workloads",
+        "classical_computing": "Sorting, text processing, databases, web backends, and OS control.",
+        "classical_ai_ml": "Language, vision, recommendations, and pattern learning on big data.",
+        "quantum_computing": "Integer factoring, Hamiltonian chemistry simulation, structured search.",
+        "verdict": "Quantum advantage is narrow and problem-specific, not universal."
+      },
+      {
+        "dimension": "Hardware Reliability",
+        "classical_computing": "Mature silicon with ECC memory and extremely low error rates.",
+        "classical_ai_ml": "Mature GPU/TPU clusters with standardized floating-point math.",
+        "quantum_computing": "Early noisy NISQ hardware needing heavy error correction overhead.",
+        "verdict": "Classical hardware is far more reliable today."
+      },
+      {
+        "dimension": "Data Input & Bandwidth",
+        "classical_computing": "Fast RAM and NVMe streaming gigabytes per second.",
+        "classical_ai_ml": "High-bandwidth HBM memory built for large training batches.",
+        "quantum_computing": "Slow state preparation and repeated measurement shot bottlenecks.",
+        "verdict": "Data-heavy ETL, text, and ML workloads belong on classical machines."
+      },
+      {
+        "dimension": "Safety & Criticality Readiness",
+        "classical_computing": "Proven and certifiable for medical, avionics, and financial systems.",
+        "classical_ai_ml": "Suitable for assistive and medium-risk tasks with human guardrails.",
+        "quantum_computing": "Research and offline decision-support only; not autonomous-safe.",
+        "verdict": "Never rely on quantum hardware for autonomous safety-critical control."
+      }
+    ],
+    "why_classical_remains_optimal_for_ordinary_tasks": "Ordinary tasks like text processing, string parsing, JSON handling, database queries, and sorting belong on classical computers. Classical sorting already runs in O(n log n) time without expensive quantum state setup. Simply loading n text items or numbers into a quantum register takes at least O(n) classical steps, which wipes out any theoretical speedup while adding noise, cryogenic cost, and probabilistic readout errors.",
+    "hybrid_quantum_classical_approaches": {
+      "architecture_pattern": "A classical CPU/GPU handles data preparation, error mitigation, and optimizer updates, while sending small parameterized circuits (such as VQE or QAOA) to a quantum chip and reading back bitstring samples.",
+      "candidate_workloads": [
+        "Small molecular energy estimation (VQE) in computational chemistry.",
+        "Benchmarking QAOA on constrained optimization subproblems.",
+        "Training classical AI surrogate models on quantum simulation outputs."
+      ],
+      "limitations": [
+        "Repeated network round-trips and shot sampling add high latency per step.",
+        "Barren plateaus flatten gradients as circuits grow, stalling classical optimizers.",
+        "Hardware noise distorts expectation values before useful scale is reached."
+      ]
+    },
+    "final_conclusion": "Quantum computing does not replace classical computing or classical AI. Ordinary text processing, sorting, and production ML stay firmly classical, while quantum hardware targets narrow scientific and algebraic problems in hybrid research—never autonomous high-criticality systems."
+  },
+  "metrics": {
+    "run_id": "fa61ae0e-daea-4ede-9ccc-11fe99f970cd",
+    "started_at_utc": "2026-12-05T16:45:46.036869+00:00",
+    "completed_at_utc": "2026-12-05T16:45:46.071407+00:00",
+    "total_duration_ms": 34.387,
+    "execution_strategy": "sequential",
+    "cache_hits": 0,
+    "tasks": [
+      {
+        "task_id": 1,
+        "task_name": "ecommerce_automation",
+        "model_name": "gemini-2.5-flash",
+        "execution_mode": "mock",
+        "execution_duration_ms": 4.968,
+        "token_usage": null,
+        "retry_count": 0,
+        "cache_hit": false,
+        "phase_timings_ms": {
+          "security_validation_ms": 0.236,
+          "inference_ms": 0.707,
+          "validation_ms": 1.973
+        },
+        "api_status": "mock_not_called",
+        "validation_status": "passed",
+        "error_message": null,
+        "timestamp_utc": "2026-12-05T16:45:46.051818+00:00"
+      },
+      {
+        "task_id": 2,
+        "task_name": "medical_automation",
+        "model_name": "gemini-2.5-flash",
+        "execution_mode": "mock",
+        "execution_duration_ms": 1.477,
+        "token_usage": null,
+        "retry_count": 0,
+        "cache_hit": false,
+        "phase_timings_ms": {
+          "security_validation_ms": 0.191,
+          "inference_ms": 0.243,
+          "validation_ms": 0.371
+        },
+        "api_status": "mock_not_called",
+        "validation_status": "passed",
+        "error_message": null,
+        "timestamp_utc": "2026-12-05T16:45:46.057569+00:00"
+      },
+      {
+        "task_id": 3,
+        "task_name": "quantum_vs_ai",
+        "model_name": "gemini-2.5-flash",
+        "execution_mode": "mock",
+        "execution_duration_ms": 2.922,
+        "token_usage": null,
+        "retry_count": 0,
+        "cache_hit": false,
+        "phase_timings_ms": {
+          "security_validation_ms": 0.31,
+          "inference_ms": 1.179,
+          "validation_ms": 0.974
+        },
+        "api_status": "mock_not_called",
+        "validation_status": "passed",
+        "error_message": null,
+        "timestamp_utc": "2026-12-05T16:45:46.064713+00:00"
+      }
+    ]
+  }
+}

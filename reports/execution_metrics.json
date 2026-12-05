@@ -1,0 +1,67 @@
+{
+  "run_id": "e35756d9-43a9-4757-bfb1-bf90394997a3",
+  "started_at_utc": "2026-12-05T16:02:20.126767+00:00",
+  "completed_at_utc": "2026-12-05T16:02:20.150146+00:00",
+  "total_duration_ms": 23.343,
+  "execution_strategy": "parallel",
+  "cache_hits": 0,
+  "tasks": [
+    {
+      "task_id": 1,
+      "task_name": "ecommerce_automation",
+      "model_name": "gemini-2.5-flash",
+      "execution_mode": "mock",
+      "execution_duration_ms": 3.341,
+      "token_usage": null,
+      "retry_count": 0,
+      "cache_hit": false,
+      "phase_timings_ms": {
+        "security_validation_ms": 0.144,
+        "inference_ms": 0.887,
+        "validation_ms": 1.331
+      },
+      "api_status": "mock_not_called",
+      "validation_status": "passed",
+      "error_message": null,
+      "timestamp_utc": "2026-12-05T16:02:20.137452+00:00"
+    },
+    {
+      "task_id": 2,
+      "task_name": "medical_automation",
+      "model_name": "gemini-2.5-flash",
+      "execution_mode": "mock",
+      "execution_duration_ms": 4.223,
+      "token_usage": null,
+      "retry_count": 0,
+      "cache_hit": false,
+      "phase_timings_ms": {
+        "security_validation_ms": 0.18,
+        "inference_ms": 0.094,
+        "validation_ms": 0.275
+      },
+      "api_status": "mock_not_called",
+      "validation_status": "passed",
+      "error_message": null,
+      "timestamp_utc": "2026-12-05T16:02:20.144922+00:00"
+    },
+    {
+      "task_id": 3,
+      "task_name": "quantum_vs_ai",
+      "model_name": "gemini-2.5-flash",
+      "execution_mode": "mock",
+      "execution_duration_ms": 2.048,
+      "token_usage": null,
+      "retry_count": 0,
+      "cache_hit": false,
+      "phase_timings_ms": {
+        "security_validation_ms": 0.134,
+        "inference_ms": 0.093,
+        "validation_ms": 0.939
+      },
+      "api_status": "mock_not_called",
+      "validation_status": "passed",
+      "error_message": null,
+      "timestamp_utc": "2026-12-05T16:02:20.146303+00:00"
+    }
+  ]
+}
